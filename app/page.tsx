@@ -8,11 +8,23 @@ import { ImportTab } from "@/components/ImportTab";
 import { ReviewTab } from "@/components/ReviewTab";
 import { TransactionsTab } from "@/components/TransactionsTab";
 import { RulesTab } from "@/components/RulesTab";
+import { OverviewTab } from "@/components/OverviewTab";
+import { MonthlyTab } from "@/components/MonthlyTab";
+import { AlertsTab } from "@/components/AlertsTab";
+import { RecurringTab } from "@/components/RecurringTab";
 
-type Tab = "import" | "review" | "transactions" | "rules";
+type Tab =
+  | "overview"
+  | "monthly"
+  | "alerts"
+  | "recurring"
+  | "import"
+  | "review"
+  | "transactions"
+  | "rules";
 
 export default function Home() {
-  const [tab, setTab] = useState<Tab>("import");
+  const [tab, setTab] = useState<Tab>("overview");
   const ensureSeed = useMutation(api.seed.ensure);
   const stats = useQuery(api.transactions.stats);
   const reviewCount = useQuery(api.transactions.reviewQueueCount);
@@ -71,6 +83,10 @@ export default function Home() {
         />
 
         <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap", alignItems: "center" }}>
+          <TabBtn id="overview">Overview</TabBtn>
+          <TabBtn id="monthly">Monthly</TabBtn>
+          <TabBtn id="alerts">Alerts</TabBtn>
+          <TabBtn id="recurring">Recurring</TabBtn>
           <TabBtn id="import">Import</TabBtn>
           <TabBtn id="review">
             Review queue
@@ -93,11 +109,12 @@ export default function Home() {
           </TabBtn>
           <TabBtn id="transactions">Transactions</TabBtn>
           <TabBtn id="rules">Rules</TabBtn>
-          <span style={{ fontSize: 12, color: T.dim, marginLeft: 6 }}>
-            Overview · Monthly · Alerts — next, after review
-          </span>
         </div>
 
+        {tab === "overview" && <OverviewTab />}
+        {tab === "monthly" && <MonthlyTab />}
+        {tab === "alerts" && <AlertsTab />}
+        {tab === "recurring" && <RecurringTab />}
         {tab === "import" && <ImportTab />}
         {tab === "review" && <ReviewTab />}
         {tab === "transactions" && <TransactionsTab />}

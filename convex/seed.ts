@@ -83,14 +83,40 @@ const SEED_RULES: { pattern: string; category: string; priority: number }[] = [
   { pattern: "OLUYORI TI", category: "Income", priority: 80 },
 ];
 
-// Idempotent: seeds only when the tables are empty. Called on app load.
+// The household's known income sources — expected amounts and landing days
+// from the statement history. Editable in the Alerts tab.
+const SEED_INCOME_SOURCES: {
+  matchPattern: string;
+  label: string;
+  expectedAmount: number;
+  expectedDayOfMonth: number;
+}[] = [
+  { matchPattern: "ISEGHOHI J", label: "J salary", expectedAmount: 2600, expectedDayOfMonth: 28 },
+  { matchPattern: "KOMAL K", label: "Komal K (rental/other)", expectedAmount: 1350, expectedDayOfMonth: 28 },
+  { matchPattern: "OLUYORI TI", label: "T salary", expectedAmount: 1200, expectedDayOfMonth: 28 },
+];
+
+// Idempotent: each section seeds only when its table is empty. Called on app load.
 export const ensure = mutation({
   args: {},
-  returns: v.object({ seededCategories: v.number(), seededRules: v.number() }),
+  returns: v.object({
+    seededCategories: v.number(),
+    seededRules: v.number(),
+    seededIncomeSources: v.number(),
+  }),
   handler: async (ctx) => {
+    let seededIncomeSources = 0;
+    const existingSource = await ctx.db.query("incomeSources").first();
+    if (existingSource === null) {
+      for (const source of SEED_INCOME_SOURCES) {
+        await ctx.db.insert("incomeSources", source);
+        seededIncomeSources += 1;
+      }
+    }
+
     const existingCategory = await ctx.db.query("categories").first();
     if (existingCategory !== null) {
-      return { seededCategories: 0, seededRules: 0 };
+      return { seededCategories: 0, seededRules: 0, seededIncomeSources };
     }
 
     const idsByName = new Map<string, Id<"categories">>();
@@ -111,6 +137,6 @@ export const ensure = mutation({
       seededRules += 1;
     }
 
-    return { seededCategories: idsByName.size, seededRules };
+    return { seededCategories: idsByName.size, seededRules, seededIncomeSources };
   },
 });
